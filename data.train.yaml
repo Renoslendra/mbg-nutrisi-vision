@@ -1,0 +1,9 @@
+train: C:\Users\renos\Downloads\MBG YOLOv8\train\images
+val: C:\Users\renos\Downloads\MBG YOLOv8\valid\images
+test: C:\Users\renos\Downloads\MBG YOLOv8\test\images
+nc: 4
+names:
+- buah
+- lauk
+- makanan_pokok
+- sayur

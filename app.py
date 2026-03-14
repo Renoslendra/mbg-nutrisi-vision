@@ -30,7 +30,8 @@ from src.inference import run_yolo_inference_with_options
 from src.models import Detection, detection_from_dict, detection_to_dict
 from src.nutrition import compute_nutrition
 from src.postprocessing import auto_correct_detections, postprocess_upload_detections
-from src.visualization import draw_detections, generate_llm_style_summary
+from src.segmentation import refine_detections_with_masks
+from src.visualization import draw_detections, draw_masks_overlay, generate_llm_style_summary
 
 # =========================================================================
 # Helper UI
@@ -44,6 +45,7 @@ def show_result_panel(
     scale_factor: float,
     enable_auto_egg_fix: bool,
     egg_target_class: str,
+    use_grabcut_seg: bool = False,
 ) -> None:
     st.subheader(f"Hasil Analisis: {source_label}")
 
@@ -56,8 +58,16 @@ def show_result_panel(
     if enable_auto_egg_fix:
         working_detections = auto_correct_detections(working_detections, image, egg_target_class)
 
-    annotated = draw_detections(image, working_detections)
-    st.image(annotated, caption="Deteksi Objek", width="stretch")
+    # --- Segmentation (GrabCut) ---
+    if use_grabcut_seg and working_detections:
+        with st.spinner("Menjalankan segmentasi GrabCut..."):
+            working_detections = refine_detections_with_masks(image, working_detections)
+        annotated = draw_masks_overlay(image, working_detections)
+        st.image(annotated, caption="Deteksi + Segmentasi Mask", width="stretch")
+        st.caption("🧩 Area ratio dihitung dari mask piksel (GrabCut) — lebih akurat dari bounding box.")
+    else:
+        annotated = draw_detections(image, working_detections)
+        st.image(annotated, caption="Deteksi Objek", width="stretch")
 
     st.markdown("### Koreksi Label Objek (Opsional, untuk akurasi maksimal)")
     corrected_detections: List[Detection] = []
@@ -191,6 +201,18 @@ with st.sidebar:
         help="Pilih kelas yang dianggap paling sesuai untuk telur pada proyek Anda.",
     )
 
+    st.divider()
+    st.subheader("Segmentasi")
+    use_grabcut_seg = st.checkbox(
+        "Aktifkan Segmentasi (GrabCut)",
+        value=False,
+        help=(
+            "Jalankan GrabCut (OpenCV) setelah deteksi YOLO untuk menghasilkan "
+            "pixel-level mask. Area ratio dan estimasi gram menjadi lebih akurat. "
+            "Proses sedikit lebih lambat (~0.5 dtk/objek)."
+        ),
+    )
+
     discovered_weights = find_existing_weight_files(ROOT_DIR)
     inferred_default = str(discovered_weights[0]) if discovered_weights else str(DEFAULT_WEIGHTS_PATH)
 
@@ -246,6 +268,7 @@ with tab1:
                 scale_factor,
                 enable_auto_egg_fix,
                 egg_target_class,
+                use_grabcut_seg=use_grabcut_seg,
             )
 
 with tab2:
@@ -307,6 +330,7 @@ with tab2:
                         scale_factor,
                         enable_auto_egg_fix,
                         egg_target_class,
+                        use_grabcut_seg=use_grabcut_seg,
                     )
             else:
                 try:
@@ -340,6 +364,7 @@ with tab2:
                         scale_factor,
                         enable_auto_egg_fix,
                         egg_target_class,
+                        use_grabcut_seg=use_grabcut_seg,
                     )
                 except Exception as exc:
                     st.error(str(exc))
@@ -362,4 +387,5 @@ with tab2:
                     scale_factor,
                     enable_auto_egg_fix,
                     egg_target_class,
+                    use_grabcut_seg=use_grabcut_seg,
                 )

@@ -20,7 +20,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 TRAIN_OUTPUT_DIR: Path = Path("/kaggle/working") if IS_KAGGLE else ROOT_DIR
 
 DATA_YAML_PATH = ROOT_DIR / "data.yaml"
-DEFAULT_WEIGHTS_PATH = TRAIN_OUTPUT_DIR / "runs" / "detect" / "mbg_yolov8" / "weights" / "best.pt"
+DEFAULT_WEIGHTS_PATH = TRAIN_OUTPUT_DIR / "runs" / "detect" / "mbg_yolo11x" / "weights" / "best.pt"
 CORRECTIONS_CSV_PATH = ROOT_DIR / "corrections" / "manual_corrections.csv"
 
 # ---------------------------------------------------------------------------

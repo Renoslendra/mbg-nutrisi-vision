@@ -1,7 +1,9 @@
-"""Train YOLOv8 untuk dataset MBG.
+"""Train YOLO11x untuk dataset MBG.
 
 Menggunakan konfigurasi dari ``src.config`` agar path konsisten
 dengan entry point utama (app.py).
+
+Model: YOLO11x (ultralytics) — lebih akurat dari YOLOv8 untuk deteksi makanan.
 """
 
 from pathlib import Path
@@ -38,7 +40,7 @@ def build_training_yaml() -> Path:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Train YOLOv8 untuk dataset MBG")
+    parser = argparse.ArgumentParser(description="Train YOLO11x untuk dataset MBG")
     parser.add_argument("--epochs", type=int, default=5, help="Jumlah epoch training")
     parser.add_argument("--imgsz", type=int, default=640, help="Ukuran input gambar")
     parser.add_argument("--batch", type=int, default=8, help="Batch size")
@@ -48,7 +50,7 @@ def parse_args() -> argparse.Namespace:
         default=0.2,
         help="Persentase data yang dipakai untuk quick training (0.0 - 1.0)",
     )
-    parser.add_argument("--name", type=str, default="mbg_yolov8", help="Nama eksperimen")
+    parser.add_argument("--name", type=str, default="mbg_yolo11x", help="Nama eksperimen")
     return parser.parse_args()
 
 
@@ -56,8 +58,8 @@ def main() -> None:
     args = parse_args()
     train_yaml = build_training_yaml()
 
-    # Gunakan model nano agar training awal lebih cepat.
-    model = YOLO("yolov8n.pt")
+    # YOLO11x: model paling akurat dari keluarga YOLO11 (ultralytics).
+    model = YOLO("yolo11x.pt")
 
     model.train(
         data=str(train_yaml),

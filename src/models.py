@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Tuple
+from dataclasses import dataclass, field
+from typing import List, Optional, Tuple
 
 
 @dataclass
@@ -13,6 +13,9 @@ class Detection:
     confidence: float
     bbox_xyxy: Tuple[int, int, int, int]
     area_ratio: float
+    # Kontur polygon dari GrabCut segmentation [[x,y], ...].
+    # None jika segmentasi belum dijalankan.
+    mask_polygon: Optional[List[List[int]]] = field(default=None, repr=False)
 
 
 def detection_to_dict(det: Detection) -> dict:
@@ -23,6 +26,7 @@ def detection_to_dict(det: Detection) -> dict:
         "confidence": det.confidence,
         "bbox_xyxy": list(det.bbox_xyxy),
         "area_ratio": det.area_ratio,
+        "mask_polygon": det.mask_polygon,
     }
 
 
@@ -34,4 +38,5 @@ def detection_from_dict(payload: dict) -> Detection:
         confidence=float(payload["confidence"]),
         bbox_xyxy=tuple(int(v) for v in payload["bbox_xyxy"]),
         area_ratio=float(payload["area_ratio"]),
+        mask_polygon=payload.get("mask_polygon"),
     )

@@ -1,0 +1,37 @@
+"""Data model Detection dan fungsi serialisasi."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Tuple
+
+
+@dataclass
+class Detection:
+    class_id: int
+    class_name: str
+    confidence: float
+    bbox_xyxy: Tuple[int, int, int, int]
+    area_ratio: float
+
+
+def detection_to_dict(det: Detection) -> dict:
+    """Konversi Detection ke dict agar bisa disimpan di session_state."""
+    return {
+        "class_id": det.class_id,
+        "class_name": det.class_name,
+        "confidence": det.confidence,
+        "bbox_xyxy": list(det.bbox_xyxy),
+        "area_ratio": det.area_ratio,
+    }
+
+
+def detection_from_dict(payload: dict) -> Detection:
+    """Rekonstruksi Detection dari dict."""
+    return Detection(
+        class_id=int(payload["class_id"]),
+        class_name=str(payload["class_name"]),
+        confidence=float(payload["confidence"]),
+        bbox_xyxy=tuple(int(v) for v in payload["bbox_xyxy"]),
+        area_ratio=float(payload["area_ratio"]),
+    )

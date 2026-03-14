@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+
+# YOLO training outputs
+runs/
+
+# Model weights (too large for git)
+*.pt
+!yolov8n.pt
+
+# Generated training config
+data.train.yaml
+
+# Active learning corrections (local data)
+corrections/
+
+# OS
+Thumbs.db
+.DS_Store
+desktop.ini

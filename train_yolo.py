@@ -1,3 +1,9 @@
+"""Train YOLOv8 untuk dataset MBG.
+
+Menggunakan konfigurasi dari ``src.config`` agar path konsisten
+dengan entry point utama (app.py).
+"""
+
 from pathlib import Path
 import argparse
 
@@ -5,28 +11,26 @@ import yaml
 
 from ultralytics import YOLO
 
-
-ROOT = Path(__file__).resolve().parent
-DATA_YAML = ROOT / "data.yaml"
+from src.config import DATA_YAML_PATH, ROOT_DIR, TRAIN_OUTPUT_DIR
 
 
 def build_training_yaml() -> Path:
-    if not DATA_YAML.exists():
-        raise FileNotFoundError(f"data.yaml tidak ditemukan: {DATA_YAML}")
+    if not DATA_YAML_PATH.exists():
+        raise FileNotFoundError(f"data.yaml tidak ditemukan: {DATA_YAML_PATH}")
 
-    with DATA_YAML.open("r", encoding="utf-8") as f:
+    with DATA_YAML_PATH.open("r", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
 
     # Pastikan path split mengarah ke folder dalam workspace ini.
     fixed_cfg = {
-        "train": str((ROOT / "train" / "images").resolve()),
-        "val": str((ROOT / "valid" / "images").resolve()),
-        "test": str((ROOT / "test" / "images").resolve()),
+        "train": str((ROOT_DIR / "train" / "images").resolve()),
+        "val": str((ROOT_DIR / "valid" / "images").resolve()),
+        "test": str((ROOT_DIR / "test" / "images").resolve()),
         "nc": int(cfg.get("nc", 4)),
         "names": cfg.get("names", ["buah", "lauk", "makanan_pokok", "sayur"]),
     }
 
-    out_yaml = ROOT / "data.train.yaml"
+    out_yaml = ROOT_DIR / "data.train.yaml"
     with out_yaml.open("w", encoding="utf-8") as f:
         yaml.safe_dump(fixed_cfg, f, sort_keys=False, allow_unicode=False)
 
@@ -61,7 +65,7 @@ def main() -> None:
         imgsz=args.imgsz,
         batch=args.batch,
         fraction=args.fraction,
-        project=str(ROOT / "runs" / "detect"),
+        project=str(TRAIN_OUTPUT_DIR / "runs" / "detect"),
         name=args.name,
         pretrained=True,
         patience=max(2, min(args.epochs, 10)),

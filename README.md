@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # 🍱 MBG Food Detection & Nutrition Analyzer
 
 Aplikasi **Streamlit** untuk mendeteksi dan menganalisis komponen makanan pada program **Makan Bergizi Gratis (MBG)** menggunakan **YOLOv11** dan **LLM Vision (Gemini/GPT)**.
@@ -308,4 +307,3 @@ Gunakan notebook [`notebooks/train_kaggle.ipynb`](notebooks/train_kaggle.ipynb) 
 [GNU General Public License v3.0](LICENSE) — karena menggunakan YOLO11x (AGPL-3.0)
 
 Dataset: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) — Roboflow
->>>>>>> c9ae6ffe6fd336108a2991dd70af04a01eb5631e

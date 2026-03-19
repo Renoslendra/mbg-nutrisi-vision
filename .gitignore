@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.idea/
+.vscode/
+train/
+valid/
+test/
+runs/
+__MACOSX/
+.DS_Store

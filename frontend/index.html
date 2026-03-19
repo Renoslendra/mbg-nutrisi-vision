@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html class="dark" lang="id">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "tertiary-fixed-dim": "#f976ba",
+              "primary-container": "#22b1ec",
+              "surface-container-low": "#0c1326",
+              "on-surface": "#dfe4fe",
+              "on-secondary-container": "#c9cdff",
+              "primary-dim": "#05a9e3",
+              "on-tertiary-fixed-variant": "#73004b",
+              "surface-dim": "#070d1f",
+              "on-primary-fixed-variant": "#003a50",
+              "on-background": "#dfe4fe",
+              "inverse-primary": "#00668b",
+              "outline": "#6f758b",
+              "on-primary-fixed": "#00121d",
+              "background": "#070d1f",
+              "secondary-fixed-dim": "#babfff",
+              "error-dim": "#d7383b",
+              "on-surface-variant": "#a5aac2",
+              "error": "#ff716c",
+              "surface-bright": "#222b47",
+              "on-error-container": "#ffa8a3",
+              "tertiary-fixed": "#ff8bc5",
+              "primary-fixed-dim": "#05a9e3",
+              "surface-container-high": "#171f36",
+              "tertiary-dim": "#f271b5",
+              "on-tertiary-fixed": "#360021",
+              "on-tertiary-container": "#4a002f",
+              "surface-variant": "#1c253e",
+              "surface": "#070d1f",
+              "surface-container-lowest": "#000000",
+              "on-primary": "#00374d",
+              "tertiary-container": "#f673b7",
+              "on-secondary-fixed": "#192490",
+              "surface-container-highest": "#1c253e",
+              "inverse-on-surface": "#4f5469",
+              "on-secondary": "#000974",
+              "surface-container": "#11192e",
+              "surface-tint": "#3bbffa",
+              "on-secondary-fixed-variant": "#3a45ad",
+              "secondary": "#8a95ff",
+              "inverse-surface": "#faf8ff",
+              "secondary-dim": "#8a95ff",
+              "secondary-fixed": "#cbceff",
+              "tertiary": "#ff86c3",
+              "on-error": "#490006",
+              "on-primary-container": "#002b3d",
+              "primary-fixed": "#2db7f2",
+              "outline-variant": "#41475b",
+              "error-container": "#9f0519",
+              "on-tertiary": "#5f003e",
+              "primary": "#3bbffa",
+              "secondary-container": "#2f3aa3"
+            },
+            fontFamily: {
+              "headline": ["Manrope"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(28, 37, 62, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(65, 71, 91, 0.15);
+        }
+        .bio-orb {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+        .scan-line {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #3bbffa, transparent);
+            box-shadow: 0 0 15px #3bbffa;
+            animation: scan 3s ease-in-out infinite;
+        }
+        @keyframes scan {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+        }
+        body { min-height: max(884px, 100dvh); }
+        .nav-active { color: #3bbffa !important; }
+        .nav-active .material-symbols-outlined { font-variation-settings: 'FILL' 1; text-shadow: 0 0 8px rgba(59,191,250,0.5); }
+</style>
+</head>
+<body class="bg-background text-on-surface font-body selection:bg-primary/30 min-h-screen overflow-x-hidden pb-32" data-mode="connect">
+<!-- Bio-Orb Background Elements -->
+<div class="bio-orb bg-primary top-20 -left-20"></div>
+<div class="bio-orb bg-tertiary bottom-40 -right-20"></div>
+
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-slate-900/40 backdrop-blur-xl flex justify-between items-center px-6 h-20 shadow-[0_40px_40px_-10px_rgba(0,0,0,0.08)]">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-slate-400 hover:opacity-80 transition-opacity cursor-pointer">menu</span>
+<h1 class="text-2xl font-black tracking-tighter text-slate-100 font-headline">MyMBG</h1>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-slate-400 hover:opacity-80 transition-opacity cursor-pointer" onclick="showSection('settings')">settings</span>
+<div class="w-10 h-10 rounded-full bg-surface-container-highest border border-outline-variant/20 flex items-center justify-center overflow-hidden">
+<img alt="User profile avatar" class="w-full h-full object-cover" src="https://ui-avatars.com/api/?name=MBG+Admin&background=0D8ABC&color=fff">
+</div>
+</div>
+</header>
+
+<main class="pt-24 px-6 space-y-8 max-w-lg mx-auto">
+    <!-- ==================== SECTION: ANALYZE ==================== -->
+    <div id="section-analyze" class="section-container">
+        <!-- Hero Section -->
+        <section class="relative py-6 space-y-4 text-center">
+            <h2 class="text-4xl md:text-5xl font-extrabold font-headline leading-tight tracking-tight bg-gradient-to-br from-on-surface via-primary to-primary-dim bg-clip-text text-transparent">
+                Deteksi Makanan &amp; Analisis Gizi Cerdas
+            </h2>
+            <p class="text-on-surface-variant text-lg">Wujudkan generasi sehat dengan pantauan nutrisi real-time dari setiap piring Anda.</p>
+            <div class="relative w-full aspect-square mt-8 rounded-3xl overflow-hidden glass-card group">
+            <img class="w-full h-full object-cover scale-110 group-hover:scale-100 transition-transform duration-700" src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=800">
+            <div class="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent"></div>
+            </div>
+        </section>
+
+        <!-- Upload & Scanning Zone -->
+        <section class="space-y-4">
+            <div class="relative rounded-3xl p-6 glass-card border-primary/20 bg-primary/5">
+                <div class="flex flex-col items-center justify-center space-y-6 py-10 relative">
+                    <!-- Scanner UI -->
+                    <div id="previewContainer" class="relative w-64 h-64 rounded-2xl overflow-hidden border border-outline-variant/30 hidden">
+                        <img id="previewImage" class="w-full h-full object-cover grayscale-[0.3]" src="">
+                        <div id="scanLine" class="scan-line absolute w-full z-10 hidden"></div>
+                        <div id="detectionOverlays"></div>
+                    </div>
+                    
+                    <label id="uploadLabel" class="relative group cursor-pointer">
+                        <input id="fileInput" capture="environment" accept="image/*" class="hidden" type="file">
+                        <div class="flex items-center gap-3 bg-gradient-to-r from-primary to-primary-dim px-8 py-4 rounded-full text-on-primary font-bold shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all">
+                            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">photo_camera</span>
+                            <span>Buka Kamera</span>
+                        </div>
+                    </label>
+
+                    <p id="scanStatus" class="text-xs font-label uppercase tracking-widest text-primary/60">Menunggu Gambar...</p>
+                    
+                    <button id="analyzeBtn" class="bg-primary text-on-primary font-bold px-8 py-3 rounded-full hidden" onclick="analyzeFood()">Analisis Sekarang</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading State -->
+        <div id="loadingOverlay" class="hidden text-center py-8">
+            <div class="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p class="text-primary font-bold animate-pulse">Memproses dengan AI...</p>
+        </div>
+
+        <!-- Nutrition Dashboard -->
+        <section id="resultsContainer" class="space-y-6 hidden mt-8">
+            <div class="flex justify-between items-end">
+                <h3 class="text-xl font-headline font-bold">Ringkasan Gizi</h3>
+                <span class="text-sm font-label text-primary font-bold">Hari Ini</span>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <!-- Circular Progress Card -->
+                <div class="glass-card p-5 rounded-3xl flex flex-col items-center gap-4 border-l-4 border-l-orange-500/50">
+                    <div class="relative w-20 h-20 flex items-center justify-center">
+                    <svg class="w-full h-full -rotate-90">
+                        <circle class="text-surface-container-highest" cx="40" cy="40" fill="transparent" r="34" stroke="currentColor" stroke-width="6"></circle>
+                        <circle id="calRing" class="text-orange-500 transition-all duration-1000" cx="40" cy="40" fill="transparent" r="34" stroke="currentColor" stroke-dasharray="213.6" stroke-dashoffset="213.6" stroke-linecap="round" stroke-width="6"></circle>
+                    </svg>
+                    <span id="calPct" class="absolute text-sm font-bold">0%</span>
+                    </div>
+                    <div class="text-center">
+                    <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Kalori</p>
+                    <p class="text-lg font-headline font-extrabold"><span id="valKcal">0</span> <span class="text-xs font-normal">kcal</span></p>
+                    </div>
+                </div>
+
+                <!-- Protein Card -->
+                <div class="glass-card p-5 rounded-3xl flex flex-col items-center gap-4 border-l-4 border-l-tertiary/50">
+                    <div class="relative w-20 h-20 flex items-center justify-center">
+                    <svg class="w-full h-full -rotate-90">
+                        <circle class="text-surface-container-highest" cx="40" cy="40" fill="transparent" r="34" stroke="currentColor" stroke-width="6"></circle>
+                        <circle id="proRing" class="text-tertiary transition-all duration-1000" cx="40" cy="40" fill="transparent" r="34" stroke="currentColor" stroke-dasharray="213.6" stroke-dashoffset="213.6" stroke-linecap="round" stroke-width="6"></circle>
+                    </svg>
+                    <span id="proPct" class="absolute text-sm font-bold">0%</span>
+                    </div>
+                    <div class="text-center">
+                    <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Protein</p>
+                    <p class="text-lg font-headline font-extrabold"><span id="valPro">0</span> <span class="text-xs font-normal">g</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Smart Warning -->
+            <div class="glass-card p-4 rounded-2xl flex gap-4 items-start bg-primary-container/10 border-primary/20">
+                <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">lightbulb</span>
+                <p id="summaryText" class="text-sm leading-relaxed">
+                    Menganalisis nutrisi...
+                </p>
+            </div>
+
+            <!-- Food Breakdown Table -->
+            <div class="glass-card p-4 rounded-2xl overflow-x-auto">
+                <p class="text-sm font-bold font-headline uppercase tracking-widest text-on-surface-variant mb-4">Rincian Komponen</p>
+                <table class="w-full text-sm text-left">
+                    <thead>
+                        <tr class="text-on-surface-variant border-b border-outline-variant/30">
+                            <th class="pb-2">Makanan</th>
+                            <th class="pb-2">Gram</th>
+                            <th class="pb-2">Kcal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="foodTableBody" class="text-on-surface">
+                        <!-- populated by js -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Trends Chart Concept -->
+            <div class="glass-card p-6 rounded-3xl space-y-4">
+                <p class="text-sm font-bold font-headline uppercase tracking-widest text-on-surface-variant">Trend Nutrisi 7 Hari</p>
+                <div class="flex items-end justify-between h-32 pt-4">
+                    <div class="w-8 bg-surface-container-highest rounded-t-lg h-1/2"></div>
+                    <div class="w-8 bg-surface-container-highest rounded-t-lg h-3/4"></div>
+                    <div class="w-8 bg-primary rounded-t-lg h-full relative">
+                        <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-[10px] font-bold text-primary">MAX</div>
+                    </div>
+                    <div class="w-8 bg-surface-container-highest rounded-t-lg h-2/3"></div>
+                    <div class="w-8 bg-surface-container-highest rounded-t-lg h-1/2"></div>
+                    <div class="w-8 bg-surface-container-highest rounded-t-lg h-4/5"></div>
+                    <div class="w-8 bg-surface-container-highest rounded-t-lg h-3/4"></div>
+                </div>
+                <div class="flex justify-between text-[10px] font-bold text-on-surface-variant">
+                    <span>SEN</span><span>SEL</span><span>RAB</span><span>KAM</span><span>JUM</span><span>SAB</span><span>MIN</span>
+                </div>
+            </div>
+
+            <!-- Gamification -->
+            <div class="space-y-4">
+                <h3 class="text-xl font-headline font-bold">Pencapaian</h3>
+                <div class="glass-card p-6 rounded-3xl flex items-center justify-between">
+                    <div class="space-y-2">
+                        <p class="font-bold">7-Day Healthy Eating Streak</p>
+                        <div class="flex gap-2">
+                            <div class="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_#3bbffa]"></div>
+                            <div class="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_#3bbffa]"></div>
+                            <div class="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_#3bbffa]"></div>
+                            <div class="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_#3bbffa]"></div>
+                            <div class="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_#3bbffa]"></div>
+                            <div class="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_#3bbffa]"></div>
+                            <div class="w-2 h-2 rounded-full bg-surface-container-highest animate-pulse"></div>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <span class="material-symbols-outlined text-4xl text-yellow-400" style="font-variation-settings: 'FILL' 1;">emoji_events</span>
+                        <div class="absolute inset-0 bg-yellow-400/20 blur-xl rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col gap-4 py-4">
+                <button onclick="downloadResult()" class="w-full bg-gradient-to-r from-primary to-primary-dim py-5 rounded-2xl font-bold text-on-primary flex items-center justify-center gap-3 shadow-xl shadow-primary/20 hover:opacity-90 transition-all active:scale-95">
+                <span class="material-symbols-outlined">picture_as_pdf</span>
+                Download Laporan Gizi
+                </button>
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="newAnalysis()" class="glass-card py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-surface-container-high transition-all active:scale-95">
+                        <span class="material-symbols-outlined text-primary-dim">refresh</span>
+                        New Analysis
+                    </button>
+                    <button onclick="shareResult()" class="glass-card py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-surface-container-high transition-all active:scale-95">
+                        <span class="material-symbols-outlined text-secondary">share</span>
+                        Share
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== SECTION: HISTORY ==================== -->
+    <div id="section-history" class="section-container hidden">
+        <h2 class="text-3xl font-extrabold font-headline mb-6">Riwayat & Pencapaian</h2>
+        <section class="space-y-4 mb-8">
+            <div class="glass-card p-6 rounded-3xl flex items-center justify-between">
+                <div class="space-y-2">
+                    <p class="font-bold">Total Analisis Makanan</p>
+                    <p class="text-xs text-on-surface-variant">Terus pertahankan pola makan seimbang!</p>
+                </div>
+                <div class="relative">
+                    <span class="material-symbols-outlined text-4xl text-yellow-400">emoji_events</span>
+                    <div class="absolute inset-0 bg-yellow-400/20 blur-xl rounded-full"></div>
+                </div>
+            </div>
+        </section>
+        <div id="historyList" class="space-y-4"></div>
+    </div>
+
+    <!-- ==================== SECTION: SETTINGS ==================== -->
+    <div id="section-settings" class="section-container hidden">
+        <h2 class="text-3xl font-extrabold font-headline mb-6">Pengaturan Sistem</h2>
+        <div class="glass-card p-6 rounded-3xl space-y-4">
+            <div>
+                <label class="block text-sm font-bold text-on-surface-variant mb-2">Model Deteksi AI</label>
+                <select id="aiMode" class="w-full bg-surface-container-high border border-outline-variant/30 rounded-xl p-3 text-on-surface">
+                    <option value="hybrid">FastAPI + YOLO + LLM (Akurat)</option>
+                    <option value="yolo">YOLO Only (Cepat)</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-on-surface-variant mb-2">LLM Provider</label>
+                <select id="llmModel" class="w-full bg-surface-container-high border border-outline-variant/30 rounded-xl p-3 text-on-surface">
+                    <option value="openrouter/google/gemini-2.5-flash">Gemini 2.5 Flash</option>
+                    <option value="openrouter/openai/gpt-4o-mini">GPT-4o Mini</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-on-surface-variant mb-2">OpenRouter API Key (Opsional)</label>
+                <input type="password" id="apiKey" class="w-full bg-surface-container-high border border-outline-variant/30 rounded-xl p-3 text-on-surface" placeholder="sk-or-v1-...">
+            </div>
+            <button onclick="saveSettingsToLocal(); showToast('Setelan Disimpan');" class="bg-primary text-on-primary font-bold px-6 py-3 rounded-full w-full mt-4">Simpan Opsi</button>
+        </div>
+        
+        <input type="hidden" id="confidence" value="0.25">
+        <input type="hidden" id="scaleFactor" value="0.5">
+        <input type="checkbox" id="highRecall" class="hidden" checked>
+        <input type="checkbox" id="trayFilter" class="hidden" checked>
+        <input type="checkbox" id="semanticSlot" class="hidden" checked>
+        <input type="checkbox" id="autoEggFix" class="hidden" checked>
+    </div>
+</main>
+
+<!-- BottomNavBar -->
+<nav class="fixed bottom-8 left-0 w-full z-50 flex justify-center px-6">
+<div class="bg-slate-900/60 backdrop-blur-2xl w-full max-w-md rounded-full px-2 py-3 flex justify-between items-center shadow-[0_20px_50px_rgba(0,0,0,0.5)] border-t border-white/10 relative">
+<!-- Status (Active) -->
+<div class="flex-1 flex flex-col items-center justify-center text-slate-400 hover:text-slate-200 transition-all duration-300 group cursor-pointer nav-item nav-active" onclick="showSection('analyze', this)">
+<div class="relative">
+<span class="material-symbols-outlined text-2xl drop-shadow-[0_0_8px_rgba(59,191,250,0.5)]">analytics</span>
+</div>
+<span class="font-headline text-[9px] font-extrabold uppercase tracking-[0.15em] mt-1">Status</span>
+</div>
+<!-- History -->
+<div class="flex-1 flex flex-col items-center justify-center text-slate-400 hover:text-slate-200 transition-all duration-300 cursor-pointer nav-item" onclick="showSection('history', this)">
+<span class="material-symbols-outlined text-2xl">history</span>
+<span class="font-headline text-[9px] font-extrabold uppercase tracking-[0.15em] mt-1">RIWAYAT</span>
+</div>
+<!-- Center Floating Action Button (New Analysis) -->
+<div class="flex-1 flex justify-center -mt-12">
+<button onclick="showSection('analyze', document.querySelector('.nav-item')); document.getElementById('fileInput').click()" class="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-primary-dim flex items-center justify-center text-on-primary shadow-[0_0_30px_rgba(59,191,250,0.4)] border-4 border-background hover:scale-110 active:scale-95 transition-all duration-300 relative group">
+<div class="absolute inset-0 rounded-full bg-primary/20 animate-ping group-hover:hidden"></div>
+<span class="material-symbols-outlined text-3xl font-bold">add</span>
+</button>
+</div>
+<!-- Community/Insights -->
+<div class="flex-1 flex flex-col items-center justify-center text-slate-400 hover:text-slate-200 transition-all duration-300 cursor-pointer" onclick="showToast('Fitur Komunitas / Insight segera hadir!')">
+<span class="material-symbols-outlined text-2xl">insights</span>
+<span class="font-headline text-[9px] font-extrabold uppercase tracking-[0.15em] mt-1">Insight</span>
+</div>
+<!-- Settings -->
+<div class="flex-1 flex flex-col items-center justify-center text-slate-400 hover:text-slate-200 transition-all duration-300 cursor-pointer nav-item" onclick="showSection('settings', this)">
+<span class="material-symbols-outlined text-2xl">settings</span>
+<span class="font-headline text-[9px] font-extrabold uppercase tracking-[0.15em] mt-1">OPSI</span>
+</div>
+</div>
+</nav>
+
+<!-- Toast -->
+<div id="toast" class="fixed top-10 left-1/2 -translate-x-1/2 bg-surface-container-highest text-on-surface px-6 py-3 rounded-full font-bold shadow-2xl border border-outline-variant/30 opacity-0 transition-opacity z-[100] pointer-events-none data-[show=true]:opacity-100">
+        Notification
+</div>
+
+<!-- Scripts -->
+<script src="/js/api.js"></script>
+<script src="/js/app.js"></script>
+<script>
+    function showSection(name, navEl) {
+        document.querySelectorAll('.section-container').forEach(s => s.classList.add('hidden'));
+        document.getElementById('section-' + name).classList.remove('hidden');
+        
+        if (navEl) {
+            document.querySelectorAll('.nav-item').forEach(n => {
+                n.classList.remove('nav-active', 'text-primary');
+                const p = n.querySelector('span:first-child');
+                if(p) { p.classList.remove('text-primary'); p.style.fontVariationSettings = "'FILL' 0"; p.classList.remove('drop-shadow-[0_0_8px_rgba(59,191,250,0.5)]'); }
+            });
+            navEl.classList.add('nav-active', 'text-primary');
+            const targetP = navEl.querySelector('span:first-child');
+            if(targetP) { targetP.classList.add('text-primary', 'drop-shadow-[0_0_8px_rgba(59,191,250,0.5)]'); targetP.style.fontVariationSettings = "'FILL' 1"; }
+        }
+    }
+</script>
+</body>
+</html>

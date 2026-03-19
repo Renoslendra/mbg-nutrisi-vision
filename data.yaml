@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 5
+names: ['buah', 'lauk', 'makanan_pokok', 'sayur', 'susu']
+
+roboflow:
+  workspace: destiiii
+  project: mbg-object-detection-2
+  version: 1
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/destiiii/mbg-object-detection-2/dataset/1

@@ -14,7 +14,7 @@ Model YOLO terlatih mendeteksi komponen makanan MBG:
 |---|---|
 | **Buah** | Jeruk, pisang, apel, melon, semangka |
 | **Lauk** | Ayam goreng, ikan, telur, tempe, tahu, nugget |
-| **Makanan Pokok** | Nasi putih, nasi goreng, mie, roti |
+| **Makanan Pokok** | Nasi putih, nasi goreng, mie, roti, kentang |
 | **Sayur** | Kangkung, bayam, sop sayur, capcay, tumis |
 | **Susu** | Susu kotak UHT, susu botol |
 

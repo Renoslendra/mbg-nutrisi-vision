@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 from __future__ import annotations
 
 import base64
@@ -1126,6 +1127,46 @@ def run_yolo_inference_with_options(
             detections = merged
 
     return detections
+=======
+"""MBG Nutrition Analyzer — Streamlit UI entry point.
+
+Semua logika bisnis di-import dari paket ``src/``.
+File ini hanya berisi wiring UI Streamlit.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import io
+from typing import List
+
+import streamlit as st
+from PIL import Image
+
+from src.config import DATA_YAML_PATH, DEFAULT_WEIGHTS_PATH, ROOT_DIR
+from src.corrections import append_corrections_to_csv
+from src.dataset import (
+    collect_dataset_image_paths,
+    find_best_dataset_match,
+    find_existing_weight_files,
+    get_class_names,
+    image_to_label_path,
+    load_dataset_config,
+    parse_yolo_txt_labels,
+    resolve_split_images_dir,
+    resolve_weights_path,
+)
+from src.inference import run_yolo_inference_with_options
+from src.models import Detection, detection_from_dict, detection_to_dict
+from src.nutrition import compute_nutrition
+from src.postprocessing import auto_correct_detections, postprocess_upload_detections
+from src.segmentation import refine_detections_with_masks
+from src.visualization import draw_detections, draw_masks_overlay, generate_llm_style_summary
+
+# =========================================================================
+# Helper UI
+# =========================================================================
+>>>>>>> c9ae6ffe6fd336108a2991dd70af04a01eb5631e
 
 
 def show_result_panel(
@@ -1135,14 +1176,19 @@ def show_result_panel(
     scale_factor: float,
     enable_auto_egg_fix: bool,
     egg_target_class: str,
+<<<<<<< HEAD
     use_llm_verify: bool = False,
     use_llm_primary: bool = False,
     llm_api_key: str = "",
     llm_model: str = DEFAULT_LLM_MODEL,
+=======
+    use_grabcut_seg: bool = False,
+>>>>>>> c9ae6ffe6fd336108a2991dd70af04a01eb5631e
 ) -> None:
     st.subheader(f"Hasil Analisis: {source_label}")
 
     if not detections:
+<<<<<<< HEAD
         # Bahkan jika YOLO gagal, coba LLM full-image analysis.
         if (use_llm_verify or use_llm_primary) and llm_api_key:
             with st.spinner("🤖 YOLO tidak mendeteksi objek. Mencoba analisis LLM Vision..."):
@@ -1157,11 +1203,17 @@ def show_result_panel(
             st.warning("Tidak ada objek terdeteksi. Coba gambar lain atau turunkan confidence threshold.")
             st.image(image, caption="Gambar Input", width="stretch")
             return
+=======
+        st.warning("Tidak ada objek terdeteksi. Coba gambar lain atau turunkan confidence threshold.")
+        st.image(image, caption="Gambar Input", width="stretch")
+        return
+>>>>>>> c9ae6ffe6fd336108a2991dd70af04a01eb5631e
 
     working_detections = detections
     if enable_auto_egg_fix:
         working_detections = auto_correct_detections(working_detections, image, egg_target_class)
 
+<<<<<<< HEAD
     # --- LLM Primary Classification (YOLO lokalisasi + LLM klasifikasi) ---
     if use_llm_primary and llm_api_key:
         with st.spinner("🤖 LLM mengklasifikasi setiap objek (YOLO → lokalisasi, LLM → klasifikasi)..."):
@@ -1229,6 +1281,18 @@ def show_result_panel(
 
     annotated = draw_detections(image, working_detections)
     st.image(annotated, caption="Deteksi Objek", width="stretch")
+=======
+    # --- Segmentation (GrabCut) ---
+    if use_grabcut_seg and working_detections:
+        with st.spinner("Menjalankan segmentasi GrabCut..."):
+            working_detections = refine_detections_with_masks(image, working_detections)
+        annotated = draw_masks_overlay(image, working_detections)
+        st.image(annotated, caption="Deteksi + Segmentasi Mask", width="stretch")
+        st.caption("🧩 Area ratio dihitung dari mask piksel (GrabCut) — lebih akurat dari bounding box.")
+    else:
+        annotated = draw_detections(image, working_detections)
+        st.image(annotated, caption="Deteksi Objek", width="stretch")
+>>>>>>> c9ae6ffe6fd336108a2991dd70af04a01eb5631e
 
     st.markdown("### Koreksi Label Objek (Opsional, untuk akurasi maksimal)")
     corrected_detections: List[Detection] = []
@@ -1287,9 +1351,19 @@ def show_result_panel(
     st.info(generate_llm_style_summary(totals))
 
 
+<<<<<<< HEAD
 st.set_page_config(page_title="MBG Nutrition Analyzer", layout="wide")
 st.title("Deteksi Jenis Makanan & Analisis Gizi Porsi MBG")
 st.caption("YOLOv11 + LLM Vision — estimasi gizi berbasis komposisi makanan per kategori.")
+=======
+# =========================================================================
+# Page config & global state
+# =========================================================================
+
+st.set_page_config(page_title="MBG Nutrition Analyzer", layout="wide")
+st.title("Deteksi Jenis Makanan & Analisis Gizi Porsi MBG")
+st.caption("YOLOv8 + estimasi gizi berbasis komposisi makanan per kategori.")
+>>>>>>> c9ae6ffe6fd336108a2991dd70af04a01eb5631e
 
 if not DATA_YAML_PATH.exists():
     st.error(f"File data.yaml tidak ditemukan di {DATA_YAML_PATH}")
@@ -1298,6 +1372,13 @@ if not DATA_YAML_PATH.exists():
 data_cfg = load_dataset_config()
 class_names = get_class_names(data_cfg)
 
+<<<<<<< HEAD
+=======
+# =========================================================================
+# Sidebar
+# =========================================================================
+
+>>>>>>> c9ae6ffe6fd336108a2991dd70af04a01eb5631e
 with st.sidebar:
     st.header("Pengaturan")
     scale_factor = st.slider(
@@ -1354,6 +1435,7 @@ with st.sidebar:
         help="Pilih kelas yang dianggap paling sesuai untuk telur pada proyek Anda.",
     )
 
+<<<<<<< HEAD
     st.markdown("---")
     st.subheader("🧠 LLM Vision")
     use_llm_primary = st.checkbox(
@@ -1383,6 +1465,18 @@ with st.sidebar:
         ],
         index=0,
         help="Pilih model LLM Vision. Gemini Flash paling murah & cepat.",
+=======
+    st.divider()
+    st.subheader("Segmentasi")
+    use_grabcut_seg = st.checkbox(
+        "Aktifkan Segmentasi (GrabCut)",
+        value=False,
+        help=(
+            "Jalankan GrabCut (OpenCV) setelah deteksi YOLO untuk menghasilkan "
+            "pixel-level mask. Area ratio dan estimasi gram menjadi lebih akurat. "
+            "Proses sedikit lebih lambat (~0.5 dtk/objek)."
+        ),
+>>>>>>> c9ae6ffe6fd336108a2991dd70af04a01eb5631e
     )
 
     discovered_weights = find_existing_weight_files(ROOT_DIR)
@@ -1401,8 +1495,16 @@ with st.sidebar:
 
 weights_path = resolve_weights_path(custom_weights)
 
+<<<<<<< HEAD
 
 tab1, tab2 = st.tabs(["Mode Dataset (langsung jalan)", "Mode Upload + YOLO"]) 
+=======
+# =========================================================================
+# Tabs
+# =========================================================================
+
+tab1, tab2 = st.tabs(["Mode Dataset (langsung jalan)", "Mode Upload + YOLO"])
+>>>>>>> c9ae6ffe6fd336108a2991dd70af04a01eb5631e
 
 with tab1:
     st.write("Gunakan gambar dari dataset yang sudah punya label YOLO untuk demo dan validasi awal.")
@@ -1413,7 +1515,15 @@ with tab1:
     if not images_dir.exists():
         st.error(f"Folder tidak ditemukan: {images_dir}")
     else:
+<<<<<<< HEAD
         image_files = sorted(list(images_dir.glob("*.jpg")) + list(images_dir.glob("*.jpeg")) + list(images_dir.glob("*.png")))
+=======
+        image_files = sorted(
+            list(images_dir.glob("*.jpg"))
+            + list(images_dir.glob("*.jpeg"))
+            + list(images_dir.glob("*.png"))
+        )
+>>>>>>> c9ae6ffe6fd336108a2991dd70af04a01eb5631e
 
         if not image_files:
             st.warning("Tidak ada file gambar pada split ini.")
@@ -1433,15 +1543,25 @@ with tab1:
                 scale_factor,
                 enable_auto_egg_fix,
                 egg_target_class,
+<<<<<<< HEAD
                 use_llm_verify=use_llm_verify,
                 use_llm_primary=use_llm_primary,
                 llm_api_key=llm_api_key,
                 llm_model=llm_model,
+=======
+                use_grabcut_seg=use_grabcut_seg,
+>>>>>>> c9ae6ffe6fd336108a2991dd70af04a01eb5631e
             )
 
 with tab2:
     st.write("Upload gambar baru, lalu lakukan inferensi menggunakan model YOLO hasil training.")
+<<<<<<< HEAD
     st.caption("Jika model .pt belum ada, sistem akan mencoba fallback pencocokan ke dataset berlabel agar tetap bisa analisis.")
+=======
+    st.caption(
+        "Jika model .pt belum ada, sistem akan mencoba fallback pencocokan ke dataset berlabel agar tetap bisa analisis."
+    )
+>>>>>>> c9ae6ffe6fd336108a2991dd70af04a01eb5631e
 
     uploaded = st.file_uploader("Upload Gambar", type=["jpg", "jpeg", "png"])
 
@@ -1452,6 +1572,7 @@ with tab2:
         st.image(image, caption="Gambar Upload", width="stretch")
 
         if weights_path is None:
+<<<<<<< HEAD
             if (use_llm_verify or use_llm_primary) and llm_api_key:
                 st.info(
                     "Model YOLO .pt belum ditemukan — tapi LLM aktif! Akan menganalisis gambar langsung dengan LLM Vision."
@@ -1532,6 +1653,54 @@ with tab2:
                             llm_api_key=llm_api_key,
                             llm_model=llm_model,
                         )
+=======
+            st.warning(
+                "Model .pt belum ditemukan. Silakan isi path model yang valid di sidebar "
+                "atau latih model dulu dengan train_yolo.py."
+            )
+
+        run_btn = st.button("Jalankan Deteksi YOLO", type="primary")
+        if run_btn:
+            if weights_path is None:
+                matched_path = find_best_dataset_match(image, uploaded.name, data_cfg)
+                if matched_path is None:
+                    st.info(
+                        "Inferensi YOLO dilewati karena model .pt belum tersedia, "
+                        "dan gambar tidak cocok dengan dataset berlabel."
+                    )
+                    st.session_state.pop("upload_result", None)
+                else:
+                    label_path = image_to_label_path(matched_path)
+                    matched_img = Image.open(matched_path).convert("RGB")
+                    detections = parse_yolo_txt_labels(label_path, class_names, matched_img.size)
+                    detections = postprocess_upload_detections(
+                        matched_img,
+                        detections,
+                        min_conf=post_min_conf,
+                        use_slot_filter=use_tray_slot_filter,
+                        use_semantic_slot_rules=use_semantic_slot_rules,
+                    )
+
+                    st.session_state["upload_result"] = {
+                        "upload_id": upload_id,
+                        "source_label": f"upload-match/{matched_path.name}",
+                        "image_bytes": matched_img.tobytes(),
+                        "image_size": matched_img.size,
+                        "image_mode": matched_img.mode,
+                        "detections": [detection_to_dict(d) for d in detections],
+                    }
+
+                    st.success(f"Fallback aktif: gambar dicocokkan ke dataset ({matched_path.name})")
+                    show_result_panel(
+                        f"upload-match/{matched_path.name}",
+                        matched_img,
+                        detections,
+                        scale_factor,
+                        enable_auto_egg_fix,
+                        egg_target_class,
+                        use_grabcut_seg=use_grabcut_seg,
+                    )
+>>>>>>> c9ae6ffe6fd336108a2991dd70af04a01eb5631e
             else:
                 try:
                     detections = run_yolo_inference_with_options(
@@ -1564,21 +1733,36 @@ with tab2:
                         scale_factor,
                         enable_auto_egg_fix,
                         egg_target_class,
+<<<<<<< HEAD
                         use_llm_verify=use_llm_verify,
                         use_llm_primary=use_llm_primary,
                         llm_api_key=llm_api_key,
                         llm_model=llm_model,
+=======
+                        use_grabcut_seg=use_grabcut_seg,
+>>>>>>> c9ae6ffe6fd336108a2991dd70af04a01eb5631e
                     )
                 except Exception as exc:
                     st.error(str(exc))
                     st.info(
+<<<<<<< HEAD
                         "Tips: latih model dulu dengan skrip train_yolo.py atau isi path model .pt yang valid pada sidebar."
+=======
+                        "Tips: latih model dulu dengan skrip train_yolo.py "
+                        "atau isi path model .pt yang valid pada sidebar."
+>>>>>>> c9ae6ffe6fd336108a2991dd70af04a01eb5631e
                     )
                     st.session_state.pop("upload_result", None)
         else:
             cached = st.session_state.get("upload_result")
             if isinstance(cached, dict) and cached.get("upload_id") == upload_id:
+<<<<<<< HEAD
                 cached_img = Image.frombytes(cached["image_mode"], tuple(cached["image_size"]), cached["image_bytes"])
+=======
+                cached_img = Image.frombytes(
+                    cached["image_mode"], tuple(cached["image_size"]), cached["image_bytes"]
+                )
+>>>>>>> c9ae6ffe6fd336108a2991dd70af04a01eb5631e
                 cached_detections = [detection_from_dict(d) for d in cached.get("detections", [])]
                 show_result_panel(
                     str(cached.get("source_label", uploaded.name)),
@@ -1587,8 +1771,12 @@ with tab2:
                     scale_factor,
                     enable_auto_egg_fix,
                     egg_target_class,
+<<<<<<< HEAD
                     use_llm_verify=use_llm_verify,
                     use_llm_primary=use_llm_primary,
                     llm_api_key=llm_api_key,
                     llm_model=llm_model,
+=======
+                    use_grabcut_seg=use_grabcut_seg,
+>>>>>>> c9ae6ffe6fd336108a2991dd70af04a01eb5631e
                 )

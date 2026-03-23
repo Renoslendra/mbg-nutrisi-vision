@@ -36,7 +36,12 @@ def detection_from_dict(payload: dict) -> Detection:
         class_id=int(payload["class_id"]),
         class_name=str(payload["class_name"]),
         confidence=float(payload["confidence"]),
-        bbox_xyxy=tuple(int(v) for v in payload["bbox_xyxy"]),
+        bbox_xyxy=(
+            int(payload["bbox_xyxy"][0]),
+            int(payload["bbox_xyxy"][1]),
+            int(payload["bbox_xyxy"][2]),
+            int(payload["bbox_xyxy"][3]),
+        ),
         area_ratio=float(payload["area_ratio"]),
         mask_polygon=payload.get("mask_polygon"),
     )

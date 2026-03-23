@@ -6,12 +6,11 @@ dengan entry point utama (app.py).
 Model: YOLO11x (ultralytics) — lebih akurat dari YOLOv8 untuk deteksi makanan.
 """
 
-from pathlib import Path
 import argparse
+from pathlib import Path
 
 import yaml
-
-from ultralytics import YOLO
+from ultralytics import YOLO  # type: ignore[import]
 
 from src.config import DATA_YAML_PATH, ROOT_DIR, TRAIN_OUTPUT_DIR
 
@@ -50,7 +49,9 @@ def parse_args() -> argparse.Namespace:
         default=0.2,
         help="Persentase data yang dipakai untuk quick training (0.0 - 1.0)",
     )
-    parser.add_argument("--name", type=str, default="mbg_yolo11x", help="Nama eksperimen")
+    parser.add_argument(
+        "--name", type=str, default="mbg_yolo11x", help="Nama eksperimen"
+    )
     return parser.parse_args()
 
 

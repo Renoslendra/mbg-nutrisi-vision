@@ -2,13 +2,8 @@ train: ../train/images
 val: ../valid/images
 test: ../test/images
 
-<<<<<<< HEAD
 nc: 5
-names: ['buah', 'lauk', 'makanan_pokok', 'sayur', 'susu']
-=======
-nc: 4
-names: ['buah', 'lauk', 'makanan_pokok', 'sayur']
->>>>>>> c9ae6ffe6fd336108a2991dd70af04a01eb5631e
+names: ["buah", "lauk", "makanan_pokok", "sayur", "susu"]
 
 roboflow:
   workspace: destiiii

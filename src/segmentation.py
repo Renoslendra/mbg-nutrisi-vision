@@ -17,17 +17,17 @@ from PIL import Image
 
 from src.models import Detection
 
-
 # ---------------------------------------------------------------------------
 # Konstanta GrabCut
 # ---------------------------------------------------------------------------
-_GRABCUT_ITER = 5          # Jumlah iterasi GrabCut (5 sudah cukup stabil)
-_MARGIN_RATIO = 0.08       # Margin dalam bbox sebagai "definite background"
+_GRABCUT_ITER = 5  # Jumlah iterasi GrabCut (5 sudah cukup stabil)
+_MARGIN_RATIO = 0.08  # Margin dalam bbox sebagai "definite background"
 
 
 # ---------------------------------------------------------------------------
 # Fungsi inti GrabCut
 # ---------------------------------------------------------------------------
+
 
 def grabcut_segment(
     image: Image.Image,
@@ -64,8 +64,15 @@ def grabcut_segment(
     mask_gc = np.zeros((img_h, img_w), np.uint8)
 
     try:
-        cv2.grabCut(img_bgr, mask_gc, rect, bgd_model, fgd_model,
-                    _GRABCUT_ITER, cv2.GC_INIT_WITH_RECT)
+        cv2.grabCut(
+            img_bgr,
+            mask_gc,
+            rect,
+            bgd_model,
+            fgd_model,
+            _GRABCUT_ITER,
+            cv2.GC_INIT_WITH_RECT,
+        )
     except cv2.error:
         return None  # GrabCut gagal pada beberapa edge case
 
@@ -102,12 +109,13 @@ def mask_to_polygon(binary_mask: np.ndarray) -> Optional[List[List[int]]]:
     epsilon = 0.01 * cv2.arcLength(largest, True)
     approx = cv2.approxPolyDP(largest, epsilon, True)
 
-    return approx.reshape(-1, 2).tolist()
+    return approx.reshape(-1, 2).astype(int).tolist()
 
 
 # ---------------------------------------------------------------------------
 # Pipeline: perhalus semua deteksi dengan GrabCut
 # ---------------------------------------------------------------------------
+
 
 def refine_detections_with_masks(
     image: Image.Image,
@@ -144,8 +152,8 @@ def refine_detections_with_masks(
                 class_name=det.class_name,
                 confidence=det.confidence,
                 bbox_xyxy=det.bbox_xyxy,
-                area_ratio=seg_ratio,        # Lebih akurat dari bbox area
-                mask_polygon=polygon,         # Untuk overlay visualisasi
+                area_ratio=seg_ratio,  # Lebih akurat dari bbox area
+                mask_polygon=polygon,  # Untuk overlay visualisasi
             )
         )
 

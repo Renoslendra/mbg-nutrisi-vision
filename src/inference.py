@@ -11,7 +11,7 @@ from src.models import Detection
 from src.postprocessing import _bbox_iou
 
 try:
-    from ultralytics import YOLO
+    from ultralytics import YOLO  # type: ignore[import]
 except Exception:
     YOLO = None
 
@@ -38,7 +38,9 @@ def run_yolo_inference_with_options(
     rescue_conf: float,
 ) -> List[Detection]:
     if YOLO is None:
-        raise RuntimeError("Paket ultralytics belum terpasang. Jalankan: pip install ultralytics")
+        raise RuntimeError(
+            "Paket ultralytics belum terpasang. Jalankan: pip install ultralytics"
+        )
     if not weight_path.exists():
         raise FileNotFoundError(f"File model tidak ditemukan: {weight_path}")
 
@@ -64,7 +66,11 @@ def run_yolo_inference_with_options(
             conf_score = float(box.conf.item())
             area_ratio = max((x2 - x1) * (y2 - y1), 1) / img_area
 
-            class_name = class_names[class_id] if 0 <= class_id < len(class_names) else f"class_{class_id}"
+            class_name = (
+                class_names[class_id]
+                if 0 <= class_id < len(class_names)
+                else f"class_{class_id}"
+            )
             extracted.append(
                 Detection(
                     class_id=class_id,
@@ -80,12 +86,16 @@ def run_yolo_inference_with_options(
 
     if high_recall_mode:
         low_conf = min(max(rescue_conf, 0.05), conf)
-        rescue_results = model.predict(image, conf=low_conf, verbose=False, iou=0.60, augment=True)
+        rescue_results = model.predict(
+            image, conf=low_conf, verbose=False, iou=0.60, augment=True
+        )
         if rescue_results:
             rescue_dets = _extract_from_result(rescue_results[0])
             merged = list(detections)
             for cand in rescue_dets:
-                if all(_bbox_iou(cand.bbox_xyxy, cur.bbox_xyxy) < 0.45 for cur in merged):
+                if all(
+                    _bbox_iou(cand.bbox_xyxy, cur.bbox_xyxy) < 0.45 for cur in merged
+                ):
                     merged.append(cand)
             detections = merged
 

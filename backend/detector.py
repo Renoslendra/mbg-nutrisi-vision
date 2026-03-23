@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 try:
-    from ultralytics import YOLO
+    from ultralytics import YOLO  # type: ignore[import]
 except Exception:
     YOLO = None
 
@@ -40,6 +40,7 @@ class Detection:
 # ---------------------------------------------------------------------------
 # Heuristic helpers (migrated from app.py)
 # ---------------------------------------------------------------------------
+
 
 def _is_egg_like_crop(image: Image.Image, bbox: Tuple[int, int, int, int]) -> bool:
     x1, y1, x2, y2 = bbox
@@ -122,12 +123,18 @@ def _slot_id(det: Detection, w: int, h: int) -> str:
     return "bottom_right"
 
 
-def _semantic_slot_correction(image: Image.Image, det: Detection, slot: str) -> Detection:
+def _semantic_slot_correction(
+    image: Image.Image, det: Detection, slot: str
+) -> Detection:
     cls = det.class_name
     if slot == "top_left" and cls != "susu":
         cls = "susu"
     elif slot == "top_right" and cls != "buah":
-        if _is_fruit_like_crop(image, det.bbox_xyxy) or cls in {"makanan_pokok", "susu", "lauk"}:
+        if _is_fruit_like_crop(image, det.bbox_xyxy) or cls in {
+            "makanan_pokok",
+            "susu",
+            "lauk",
+        }:
             cls = "buah"
     elif slot == "bottom_mid" and cls in {"buah", "susu"}:
         cls = "makanan_pokok"
@@ -158,6 +165,7 @@ def _rescue_missing_slots(image: Image.Image, dets: List[Detection]) -> List[Det
 # ---------------------------------------------------------------------------
 # YOLO Inference
 # ---------------------------------------------------------------------------
+
 
 def run_inference(
     image: Image.Image,
@@ -190,7 +198,7 @@ def run_inference(
             cf = float(box.conf.item())
             ar = max((xyxy[2] - xyxy[0]) * (xyxy[3] - xyxy[1]), 1) / img_area
             cn = class_names[cid] if 0 <= cid < len(class_names) else f"class_{cid}"
-            out.append(Detection(cid, cn, cf, tuple(xyxy), ar))
+            out.append(Detection(cid, cn, cf, (xyxy[0], xyxy[1], xyxy[2], xyxy[3]), ar))
         return out
 
     dets = _extract(results[0])
@@ -208,6 +216,7 @@ def run_inference(
 # ---------------------------------------------------------------------------
 # Post-processing
 # ---------------------------------------------------------------------------
+
 
 def postprocess(
     image: Image.Image,
@@ -235,7 +244,9 @@ def postprocess(
         cls = d.class_name
         if cls == "makanan_pokok" and _is_milk_like_crop(image, d.bbox_xyxy):
             cls = "susu"
-        filtered.append(Detection(d.class_id, cls, d.confidence, d.bbox_xyxy, d.area_ratio))
+        filtered.append(
+            Detection(d.class_id, cls, d.confidence, d.bbox_xyxy, d.area_ratio)
+        )
 
     # NMS
     filtered.sort(key=lambda d: d.confidence, reverse=True)
@@ -251,7 +262,9 @@ def postprocess(
             cn = d.class_name
             if cn == "buah" and _is_egg_like_crop(image, d.bbox_xyxy):
                 cn = egg_target
-            corrected.append(Detection(d.class_id, cn, d.confidence, d.bbox_xyxy, d.area_ratio))
+            corrected.append(
+                Detection(d.class_id, cn, d.confidence, d.bbox_xyxy, d.area_ratio)
+            )
         deduped = corrected
 
     if not tray_slot_filter:
@@ -266,7 +279,9 @@ def postprocess(
     result = list(best.values())
 
     if semantic_slot:
-        result = [_semantic_slot_correction(image, d, _slot_id(d, w, h)) for d in result]
+        result = [
+            _semantic_slot_correction(image, d, _slot_id(d, w, h)) for d in result
+        ]
 
     result = _rescue_missing_slots(image, result)
     return result
@@ -275,6 +290,7 @@ def postprocess(
 # ---------------------------------------------------------------------------
 # Drawing
 # ---------------------------------------------------------------------------
+
 
 def draw_detections(image: Image.Image, detections: List[Detection]) -> Image.Image:
     canvas = image.copy().convert("RGB")

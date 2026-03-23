@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import List, Optional, Tuple
 
 import streamlit as st
 import yaml
@@ -12,10 +12,10 @@ from PIL import Image
 from src.config import DATA_YAML_PATH, ROOT_DIR
 from src.models import Detection
 
-
 # ---------------------------------------------------------------------------
 # Config & path utilities
 # ---------------------------------------------------------------------------
+
 
 def load_dataset_config() -> dict:
     with DATA_YAML_PATH.open("r", encoding="utf-8") as f:
@@ -129,6 +129,7 @@ def resolve_weights_path(path_text: str) -> Optional[Path]:
 # Label parsing
 # ---------------------------------------------------------------------------
 
+
 def image_to_label_path(image_path: Path) -> Path:
     labels_dir = image_path.parent.parent / "labels"
     return labels_dir / f"{image_path.stem}.txt"
@@ -163,7 +164,11 @@ def parse_yolo_txt_labels(
         y2 = max(0, min(height - 1, y2))
 
         area_ratio = max((x2 - x1) * (y2 - y1), 1) / img_area
-        class_name = class_names[class_id] if 0 <= class_id < len(class_names) else f"class_{class_id}"
+        class_name = (
+            class_names[class_id]
+            if 0 <= class_id < len(class_names)
+            else f"class_{class_id}"
+        )
 
         detections.append(
             Detection(
@@ -182,9 +187,10 @@ def parse_yolo_txt_labels(
 # Image hash matching (untuk fallback upload tanpa model .pt)
 # ---------------------------------------------------------------------------
 
+
 def _average_hash(image: Image.Image, hash_size: int = 8) -> int:
     gray = image.convert("L").resize((hash_size, hash_size))
-    pixels = list(gray.getdata())
+    pixels = list(gray.getdata())  # type: ignore[arg-type]
     mean_val = sum(pixels) / len(pixels)
     bits = 0
     for px in pixels:
@@ -197,7 +203,9 @@ def _hamming_distance(a: int, b: int) -> int:
 
 
 @st.cache_data(show_spinner=False)
-def build_dataset_hash_index(_root_dir: str, _data_yaml_mtime: float) -> List[Tuple[Path, int]]:
+def build_dataset_hash_index(
+    _root_dir: str, _data_yaml_mtime: float
+) -> List[Tuple[Path, int]]:
     data_cfg = load_dataset_config()
     all_paths = collect_dataset_image_paths(data_cfg)
     index: List[Tuple[Path, int]] = []

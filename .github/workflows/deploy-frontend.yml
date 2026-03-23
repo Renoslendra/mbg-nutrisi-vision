@@ -1,0 +1,315 @@
+# =============================================================================
+# CI/CD — Frontend Deploy (Vercel & Netlify)
+# Branch  : frontend
+# Trigger : push ke branch "frontend"
+# =============================================================================
+#
+# Setup Secrets yang dibutuhkan di GitHub:
+#   Settings → Secrets and variables → Actions → New repository secret
+#
+#   Untuk Vercel:
+#     VERCEL_TOKEN          → dapatkan di https://vercel.com/account/tokens
+#     VERCEL_ORG_ID         → lihat di .vercel/project.json setelah `vercel link`
+#     VERCEL_PROJECT_ID     → lihat di .vercel/project.json setelah `vercel link`
+#
+#   Untuk Netlify:
+#     NETLIFY_AUTH_TOKEN    → dapatkan di https://app.netlify.com/user/applications
+#     NETLIFY_SITE_ID       → lihat di Site Settings → General → Site ID
+#
+# Pilih platform dengan mengatur variabel DEPLOY_TARGET di env: section bawah.
+# =============================================================================
+
+name: 🌐 Deploy Frontend
+
+on:
+  push:
+    branches:
+      - frontend
+    paths:
+      - "frontend/**"
+      - ".github/workflows/deploy-frontend.yml"
+
+  # Izinkan trigger manual dari tab Actions
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "Platform deploy (vercel / netlify)"
+        required: true
+        default: "vercel"
+        type: choice
+        options:
+          - vercel
+          - netlify
+
+# Batalkan run lama jika ada push baru sebelum selesai
+concurrency:
+  group: frontend-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+# -----------------------------------------------------------------------
+# Konfigurasi global
+# -----------------------------------------------------------------------
+env:
+  # Ganti dengan "netlify" jika ingin deploy ke Netlify
+  DEPLOY_TARGET: vercel
+
+  # Folder root frontend
+  FRONTEND_DIR: frontend
+
+  # URL backend production (FastAPI di VPS)
+  # Akan di-inject ke frontend sebagai VITE_API_BASE_URL / window.__API_BASE__
+  BACKEND_URL: ${{ secrets.BACKEND_URL }}
+
+jobs:
+  # =========================================================================
+  # JOB 1: Lint & Validasi
+  # =========================================================================
+  lint:
+    name: 🔍 Lint & Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Validasi struktur frontend
+        run: |
+          echo "=== Validasi file wajib ==="
+          required_files=(
+            "frontend/index.html"
+            "frontend/manifest.json"
+            "frontend/sw.js"
+            "frontend/css/style.css"
+            "frontend/js/app.js"
+            "frontend/js/api.js"
+            "frontend/js/camera.js"
+            "frontend/js/charts.js"
+          )
+          all_ok=true
+          for f in "${required_files[@]}"; do
+            if [ -f "$f" ]; then
+              echo "  ✅  $f"
+            else
+              echo "  ❌  $f TIDAK DITEMUKAN"
+              all_ok=false
+            fi
+          done
+          if [ "$all_ok" = false ]; then
+            echo "::error::Ada file frontend yang wajib tidak ditemukan!"
+            exit 1
+          fi
+
+      - name: Cek PWA manifest valid JSON
+        run: |
+          python3 -c "
+          import json, sys
+          with open('frontend/manifest.json') as f:
+              data = json.load(f)
+          required = ['name', 'short_name', 'start_url', 'display', 'icons']
+          missing = [k for k in required if k not in data]
+          if missing:
+              print(f'manifest.json kekurangan field: {missing}')
+              sys.exit(1)
+          print('manifest.json valid ✅')
+          "
+
+      - name: Cek Service Worker syntax (Node)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Syntax check JS files
+        run: |
+          node --check frontend/js/app.js    && echo "app.js    ✅"
+          node --check frontend/js/api.js    && echo "api.js    ✅"
+          node --check frontend/js/camera.js && echo "camera.js ✅"
+          node --check frontend/js/charts.js && echo "charts.js ✅"
+          node --check frontend/sw.js        && echo "sw.js     ✅"
+
+  # =========================================================================
+  # JOB 2: Inject Backend URL ke api.js
+  # =========================================================================
+  prepare:
+    name: 🔧 Prepare & Inject Config
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Inject BACKEND_URL ke api.js
+        run: |
+          BACKEND_URL="${{ secrets.BACKEND_URL }}"
+
+          if [ -z "$BACKEND_URL" ]; then
+            echo "::warning::BACKEND_URL secret tidak diset. Frontend akan pakai window.location.origin (same-origin)."
+          else
+            echo "=== Inject BACKEND_URL: $BACKEND_URL ==="
+            # Ganti baris "const API_BASE = window.location.origin;"
+            # dengan URL backend VPS yang sebenarnya
+            sed -i "s|const API_BASE = window\.location\.origin;|const API_BASE = '${BACKEND_URL}';|g" \
+              frontend/js/api.js
+            echo "api.js setelah inject:"
+            head -5 frontend/js/api.js
+          fi
+
+      - name: Simpan artifact frontend (sudah di-inject)
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-build
+          path: frontend/
+          retention-days: 1
+
+  # =========================================================================
+  # JOB 3a: Deploy ke Vercel
+  # =========================================================================
+  deploy-vercel:
+    name: 🚀 Deploy → Vercel
+    runs-on: ubuntu-latest
+    needs: prepare
+    if: |
+      (github.event_name == 'push' && vars.DEPLOY_TARGET == 'vercel') ||
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.platform == 'vercel')
+    environment:
+      name: production-vercel
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Download artifact frontend
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-build
+          path: frontend/
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel@latest
+
+      - name: Pull Vercel environment info
+        run: |
+          vercel pull --yes \
+            --environment=production \
+            --token="${{ secrets.VERCEL_TOKEN }}" \
+            --cwd frontend/
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+      - name: Build di Vercel
+        run: |
+          vercel build --prod \
+            --token="${{ secrets.VERCEL_TOKEN }}" \
+            --cwd frontend/
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+      - name: Deploy ke Vercel Production
+        id: deploy
+        run: |
+          url=$(vercel deploy --prebuilt --prod \
+            --token="${{ secrets.VERCEL_TOKEN }}" \
+            --cwd frontend/)
+          echo "url=$url" >> $GITHUB_OUTPUT
+          echo "🌐 Deployed: $url"
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+      - name: Smoke test — cek homepage
+        run: |
+          URL="${{ steps.deploy.outputs.url }}"
+          echo "=== Smoke test: $URL ==="
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$URL" --max-time 30)
+          if [ "$HTTP_CODE" -eq 200 ]; then
+            echo "✅ Homepage OK (HTTP $HTTP_CODE)"
+          else
+            echo "::error::Homepage mengembalikan HTTP $HTTP_CODE"
+            exit 1
+          fi
+
+  # =========================================================================
+  # JOB 3b: Deploy ke Netlify
+  # =========================================================================
+  deploy-netlify:
+    name: 🚀 Deploy → Netlify
+    runs-on: ubuntu-latest
+    needs: prepare
+    if: |
+      (github.event_name == 'push' && vars.DEPLOY_TARGET == 'netlify') ||
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.platform == 'netlify')
+    environment:
+      name: production-netlify
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Download artifact frontend
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-build
+          path: frontend/
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Netlify CLI
+        run: npm install -g netlify-cli@latest
+
+      - name: Deploy ke Netlify Production
+        id: deploy
+        run: |
+          OUTPUT=$(netlify deploy \
+            --dir=frontend \
+            --prod \
+            --message="Deploy from GitHub Actions — $(git rev-parse --short HEAD)" \
+            --json)
+          echo "$OUTPUT"
+          URL=$(echo "$OUTPUT" | python3 -c "import sys,json; print(json.load(sys.stdin)['deploy_url'])")
+          echo "url=$URL" >> $GITHUB_OUTPUT
+          echo "🌐 Deployed: $URL"
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+
+      - name: Smoke test — cek homepage
+        run: |
+          URL="${{ steps.deploy.outputs.url }}"
+          echo "=== Smoke test: $URL ==="
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$URL" --max-time 30)
+          if [ "$HTTP_CODE" -eq 200 ]; then
+            echo "✅ Homepage OK (HTTP $HTTP_CODE)"
+          else
+            echo "::error::Homepage mengembalikan HTTP $HTTP_CODE"
+            exit 1
+          fi
+
+  # =========================================================================
+  # JOB 4: Notifikasi hasil deploy
+  # =========================================================================
+  notify:
+    name: 📣 Notifikasi
+    runs-on: ubuntu-latest
+    needs: [deploy-vercel, deploy-netlify]
+    if: always()
+    steps:
+      - name: Ringkasan hasil deploy
+        run: |
+          echo "## 🌐 Frontend Deploy Report" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Info | Detail |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| Branch | \`${{ github.ref_name }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| Commit | \`${{ github.sha }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| Trigger | ${{ github.event_name }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Deploy Target | ${{ env.DEPLOY_TARGET }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Status Vercel | ${{ needs.deploy-vercel.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Status Netlify | ${{ needs.deploy-netlify.result }} |" >> $GITHUB_STEP_SUMMARY

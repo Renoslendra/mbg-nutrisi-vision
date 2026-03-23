@@ -1,0 +1,17 @@
+
+> frontend@0.1.0 dev
+> next dev --webpack -p 3001
+
+▲ Next.js 16.2.1 (webpack)
+- Local:         http://localhost:3001
+- Network:       http://192.168.180.1:3001
+✓ Ready in 2.1s
+⨯ Another next dev server is already running.
+
+- Local:        http://localhost:3000
+- PID:          34224
+- Dir:          F:\PKM-AI\mbg-nutrisi-vision\frontend
+- Log:          .next\dev\logs\next-development.log
+
+Run taskkill /PID 34224 /F to stop it.
+[?25h

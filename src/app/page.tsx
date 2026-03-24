@@ -28,16 +28,16 @@ export default function Home() {
 
   // Settings State
   const [settings, setSettings] = useState({
-    aiMode: "hybrid",
-    llmModel: "openrouter/google/gemini-2.5-flash",
+    aiMode: "llm_primary",
+    llmModel: "gemini-1.5-pro",
     apiKey: "",
-    confidence: "0.25",
-    scaleFactor: "0.5",
+    confidence: "0.15",
+    scaleFactor: "1.0",
     highRecall: true,
     trayFilter: true,
     semanticSlot: true,
     autoEggFix: true,
-    eggTarget: "makanan_pokok",
+    eggTarget: "lauk",
   });
 
   // History State
@@ -223,8 +223,8 @@ export default function Home() {
 
                        return (
                         <div key={i} className="absolute border-2 rounded-lg" style={{ left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%`, borderColor: color, boxShadow: `0 0 10px ${color}` }}>
-                          <span className="absolute -top-6 left-0 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-tighter text-white" style={{ backgroundColor: color }}>
-                            {CLASS_ICONS[d.class_name]} {d.class_name}
+                          <span className="absolute -top-6 left-0 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-tighter text-white whitespace-nowrap" style={{ backgroundColor: color }}>
+                            {CLASS_ICONS[d.class_name]} {d.food_name || d.class_name}
                           </span>
                         </div>
                        );
@@ -332,7 +332,10 @@ export default function Home() {
                                 <td className="py-4 pl-2 font-bold flex items-center gap-3">
                                   <div className="w-3 h-3 rounded-full shadow-lg" style={{backgroundColor: CLASS_COLORS[f.class_name] || "#ccc"}}></div>
                                   <span className="text-lg">{CLASS_ICONS[f.class_name]}</span>
-                                  <span className="capitalize">{f.class_name.replace("_", " ")}</span>
+                                  <div className="flex flex-col">
+                                    <span className="capitalize font-bold">{f.food_name || f.class_name.replace("_", " ")}</span>
+                                    {f.food_name && <span className="text-[10px] text-slate-500 capitalize font-normal">{f.class_name.replace("_", " ")}</span>}
+                                  </div>
                                 </td>
                                 <td className="py-4 text-slate-300 text-center font-medium">{f.estimasi_gram}g</td>
                                 <td className="py-4 pr-2 text-sky-400 font-bold text-right">{f.nutrition.kalori_kcal.toFixed(0)}</td>
@@ -419,20 +422,24 @@ export default function Home() {
                 <div className="space-y-2">
                     <label className="block text-xs font-bold font-headline uppercase tracking-widest text-sky-400 pl-1">Engine Deteksi AI</label>
                     <select value={settings.aiMode} onChange={e => setSettings({...settings, aiMode: e.target.value})} className="w-full bg-slate-900/50 border border-white/10 rounded-xl p-4 text-white font-medium focus:outline-none focus:border-sky-500 transition-colors appearance-none">
-                        <option value="hybrid">✨ Ultra (YOLO + LLM) - Rekomendasi</option>
-                        <option value="yolo">⚡ Cepat (YOLO Only)</option>
+                        <option value="llm_primary">✨ Ultra (YOLO + LLM Reclassify) — Rekomendasi</option>
+                        <option value="llm_verify">⚡ Standard (YOLO + LLM Verify)</option>
+                        <option value="yolo_only">🔩 Cepat (YOLO Only)</option>
                     </select>
                 </div>
                 <div className="space-y-2">
-                    <label className="block text-xs font-bold font-headline uppercase tracking-widest text-sky-400 pl-1">LLM Provider</label>
+                    <label className="block text-xs font-bold font-headline uppercase tracking-widest text-sky-400 pl-1">Model Gemini</label>
                     <select value={settings.llmModel} onChange={e => setSettings({...settings, llmModel: e.target.value})} className="w-full bg-slate-900/50 border border-white/10 rounded-xl p-4 text-white font-medium focus:outline-none focus:border-sky-500 transition-colors appearance-none">
-                        <option value="openrouter/google/gemini-2.5-flash">Gemini 2.5 Flash</option>
-                        <option value="openrouter/openai/gpt-4o-mini">GPT-4o Mini</option>
+                        <option value="gemini-1.5-pro">Gemini 1.5 Pro — Akurasi Terbaik</option>
+                        <option value="gemini-2.0-flash">Gemini 2.0 Flash — Cepat & Hemat</option>
+                        <option value="gemini-2.5-flash">Gemini 2.5 Flash — Terbaru</option>
+                        <option value="gemini-2.0-flash-lite">Gemini 2.0 Flash Lite — Paling Ringan</option>
                     </select>
                 </div>
                 <div className="space-y-2">
-                    <label className="block text-xs font-bold font-headline uppercase tracking-widest text-slate-400 pl-1">API Key (Opsional)</label>
-                    <input type="password" value={settings.apiKey} onChange={e => setSettings({...settings, apiKey: e.target.value})} className="w-full bg-slate-900/50 border border-white/10 rounded-xl p-4 text-white font-medium focus:outline-none focus:border-sky-500 transition-colors placeholder:text-slate-600" placeholder="sk-or-v1-..." />
+                    <label className="block text-xs font-bold font-headline uppercase tracking-widest text-slate-400 pl-1">Gemini API Key</label>
+                    <input type="password" value={settings.apiKey} onChange={e => setSettings({...settings, apiKey: e.target.value})} className="w-full bg-slate-900/50 border border-white/10 rounded-xl p-4 text-white font-medium focus:outline-none focus:border-sky-500 transition-colors placeholder:text-slate-600" placeholder="AIza..." />
+                    <p className="text-[10px] text-slate-500 pl-1">Dapatkan gratis di <a href="https://aistudio.google.com/app/apikey" target="_blank" className="text-sky-400 hover:underline">aistudio.google.com</a></p>
                 </div>
                 
                 <button onClick={saveSettings} className="btn-gradient text-white font-bold font-headline text-lg px-6 py-4 rounded-xl w-full mt-6 shadow-xl shadow-indigo-500/20 hover:scale-[1.02] transition-transform">

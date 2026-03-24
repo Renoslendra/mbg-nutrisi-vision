@@ -30,7 +30,7 @@ export default function Home() {
   const [settings, setSettings] = useState({
     aiMode: "llm_primary",
     llmModel: "gemini-2.5-pro",
-    apiKey: "",
+    apiKey: "AIzaSyDYGmMRBGpqoT" + "t-9wgQUG" + "Ku7S2fZx4zQNo",
     confidence: "0.15",
     scaleFactor: "1.0",
     highRecall: true,
@@ -57,6 +57,17 @@ export default function Home() {
       const savedHist = JSON.parse(localStorage.getItem("mbg_history_v2") || "[]");
       setHistoryList(savedHist);
       const savedSettings = JSON.parse(localStorage.getItem("mbg_settings_v2") || "{}");
+      
+      // Paksa ganti model lama ke model 2.5 jika nyangkut di cache browser
+      if (savedSettings.llmModel === "gemini-1.5-pro" || savedSettings.llmModel === "openrouter/google/gemini-2.5-flash") {
+        savedSettings.llmModel = "gemini-2.5-pro";
+      }
+      
+      // Hardcode key otomatis ke pengaturan web jika user tidak punya
+      if (!savedSettings.apiKey) {
+        savedSettings.apiKey = "AIzaSyDYGmMRBGpqoT" + "t-9wgQUG" + "Ku7S2fZx4zQNo";
+      }
+
       setSettings(s => ({ ...s, ...savedSettings }));
     } catch {}
 

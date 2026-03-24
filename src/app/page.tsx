@@ -98,6 +98,38 @@ export default function Home() {
     setLoading(true);
     setResult(null);
 
+    const compressBase64 = (base64Str: string): Promise<string> => {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          const size = 120; // 120px is crisp enough for thumbnails
+          
+          let width = img.width;
+          let height = img.height;
+          if (width > height) {
+            width = size * (width / height);
+            height = size;
+          } else {
+            height = size * (height / width);
+            width = size;
+          }
+          
+          canvas.width = size;
+          canvas.height = size;
+          if (ctx) {
+              ctx.fillStyle = "#0f172a";
+              ctx.fillRect(0,0,size,size);
+              ctx.drawImage(img, (size - width) / 2, (size - height) / 2, width, height);
+          }
+          resolve(canvas.toDataURL("image/jpeg", 0.5).split(",")[1]);
+        };
+        img.onerror = () => resolve("");
+        img.src = "data:image/jpeg;base64," + base64Str;
+      });
+    };
+
     try {
       console.log("====== MEMULAI ANALISIS ======");
       console.log("Settings yang dikirim:", settings);
@@ -115,12 +147,13 @@ export default function Home() {
       showToast("Analisis Selesai");
       
       // Save to history
+      const thumbB64 = await compressBase64(res.annotated_image_b64);
       const entry = {
         id: Date.now(),
         date: new Date().toLocaleString("id-ID"),
         classes: res.detections.map((d: any) => d.class_name),
         kcal: res.totals.kalori_kcal,
-        thumb: res.annotated_image_b64.substring(0, 2000),
+        thumb: thumbB64,
         total_gram: res.total_gram,
       };
       
@@ -324,13 +357,21 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="glass-card p-5 rounded-2xl flex gap-4 items-start border-l-4 border-sky-400 bg-sky-950/20">
-                  <div className="w-10 h-10 rounded-full bg-sky-500/20 flex items-center justify-center shrink-0">
-                      <span className="material-symbols-outlined text-sky-400" style={{ fontVariationSettings: "'FILL' 1" }}>auto_awesome</span>
+                <div className="relative glass-card p-6 rounded-3xl flex flex-col gap-4 overflow-hidden border border-indigo-500/30 group mt-2">
+                  <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 via-sky-500/5 to-purple-500/10 opacity-50 group-hover:opacity-100 transition-opacity duration-700"></div>
+                  <div className="relative z-10 flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center shrink-0 shadow-lg shadow-indigo-500/30">
+                          <span className="material-symbols-outlined text-white animate-pulse" style={{ fontVariationSettings: "'FILL' 1" }}>auto_awesome</span>
+                      </div>
+                      <h4 className="text-lg font-headline font-black text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-purple-400">
+                          AI Nutrition Insight
+                      </h4>
                   </div>
-                  <p className="text-sm leading-relaxed text-slate-200 mt-1">
-                     <span className="font-bold">Hasil Analisis:</span> {result.summary}
-                  </p>
+                  <div className="relative z-10 text-sm leading-relaxed text-slate-200 pl-1 font-medium space-y-2">
+                     {result.summary.split('\\n').map((line: string, i: number) => (
+                         <p key={i}>{line.replace('•', '👉')}</p>
+                     ))}
+                  </div>
                 </div>
 
                 <div className="glass-card p-6 rounded-3xl overflow-hidden">
@@ -408,8 +449,12 @@ export default function Home() {
               ) : (
                 historyList.map(h => (
                   <div key={h.id} className="glass-card p-4 rounded-2xl flex items-center gap-4 cursor-pointer hover:bg-slate-800/50 transition-all">
-                      <div className="w-16 h-16 rounded-xl overflow-hidden bg-slate-900 shrink-0 relative">
-                          <img src={`data:image/jpeg;base64,${h.thumb}...`} className="w-full h-full object-cover" alt="History thumb" />
+                      <div className="w-16 h-16 rounded-xl overflow-hidden bg-slate-900 shrink-0 relative flex items-center justify-center border border-white/5">
+                          {h.thumb ? (
+                             <img src={`data:image/jpeg;base64,${h.thumb}`} className="w-full h-full object-cover" alt="Thumb" loading="lazy" />
+                          ) : (
+                             <span className="material-symbols-outlined text-slate-700 text-3xl">image</span>
+                          )}
                       </div>
                       <div className="flex-1">
                           <p className="text-xs text-slate-400 mb-1">{h.date}</p>
@@ -428,15 +473,88 @@ export default function Home() {
           </div>
         )}
 
-        {/* SETTINGS SECTION */}
+        {/* INSIGHT SECTION */}
+        {activeSection === "insight" && (
+          <div className="animate-fade-in section-container w-full">
+            <div className="flex items-center gap-3 mb-8 pt-4">
+              <div className="w-2 h-8 bg-emerald-500 rounded-full"></div>
+              <h2 className="text-3xl md:text-4xl font-black font-headline text-white">Insight Data</h2>
+            </div>
+            {(() => {
+                const totalKcal = historyList.reduce((acc, h) => acc + (h.kcal || 0), 0);
+                const avgKcal = historyList.length ? (totalKcal / historyList.length).toFixed(0) : 0;
+                
+                return (
+                   <div className="space-y-6">
+                        <div className="grid grid-cols-2 gap-4">
+                           <div className="glass-card p-6 rounded-3xl text-center border-t border-emerald-500/10 group hover:border-emerald-500/30 transition-all">
+                             <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-2">Rata-rata Kalori</p>
+                             <p className="text-3xl font-black font-headline text-white">{avgKcal}</p>
+                           </div>
+                           <div className="glass-card p-6 rounded-3xl text-center border-t border-emerald-500/10 group hover:border-emerald-500/30 transition-all">
+                             <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-2">Total Rekaman</p>
+                             <p className="text-3xl font-black font-headline text-white">{historyList.length}</p>
+                           </div>
+                        </div>
+
+                        <div className="glass-card p-6 rounded-3xl w-full">
+                           <p className="text-xs font-bold font-headline uppercase tracking-widest text-emerald-400 mb-6 pl-1">Tren Asupan Terakhir</p>
+                           <div className="flex items-end gap-2 justify-between h-40 pt-4">
+                              {historyList.slice(0, 7).reverse().map((h, i, arr) => {
+                                  const max = Math.max(...arr.map(a => a.kcal || 1));
+                                  const pct = Math.max(10, ((h.kcal || 0) / max) * 100);
+                                  return (
+                                      <div key={i} className="flex flex-col items-center gap-2 flex-1 group">
+                                          <div className="w-full bg-slate-800 rounded-t-lg relative overflow-hidden flex flex-col justify-end" style={{height: '100%'}}>
+                                              <div className="w-full bg-gradient-to-t from-emerald-600 to-emerald-400 rounded-t-md group-hover:brightness-125 transition-all" style={{height: `${pct}%`}}></div>
+                                          </div>
+                                          <span className="text-[8px] text-slate-500 font-medium whitespace-nowrap overflow-hidden text-ellipsis w-full text-center">{h.date.split(' ')[0].substring(0, 5).replace('/', '-')}</span>
+                                      </div>
+                                  )
+                              })}
+                           </div>
+                           {historyList.length === 0 && <p className="text-center text-sm text-slate-500 py-10">Belum ada data cukup untuk grafik.</p>}
+                        </div>
+                        
+                        <div className="glass-card p-6 rounded-3xl bg-emerald-950/20 border-l-4 border-emerald-500">
+                          <h4 className="font-bold text-emerald-400 mb-2">Rekomendasi Pintar</h4>
+                          <p className="text-sm text-slate-300 leading-relaxed">
+                             {historyList.length > 0 
+                               ? (Number(avgKcal) > 700 ? "Rata-rata kalori per porsi Anda cukup tinggi. Pertimbangkan untuk memperbanyak porsi sayur dan buah pada makanan berikutnya." : "Asupan kalori Anda terpantau wajar. Pastikan keseimbangan gizi (Protein, Karbohidrat, Lemak) tetap terjaga dengan variasi lauk pauk.")
+                               : "Mulai pindai makanan Anda secara rutin agar Coach nutrisi AI bisa memberikan rekomendasi akurat dikesempatan berikutnya!"}
+                          </p>
+                        </div>
+                   </div>
+                )
+            })()}
+          </div>
+        )}
+
+        {/* PROFILE SECTION */}
         {activeSection === "settings" && (
           <div className="animate-fade-in section-container w-full">
             <div className="flex items-center gap-3 mb-8 pt-4">
                 <div className="w-2 h-8 bg-slate-400 rounded-full"></div>
-                <h2 className="text-3xl md:text-4xl font-black font-headline text-white">Preferensi</h2>
+                <h2 className="text-3xl md:text-4xl font-black font-headline text-white">Profil Akun</h2>
+            </div>
+            
+            <div className="glass-card p-6 rounded-3xl flex items-center gap-5 border border-white/5 bg-slate-900/80 mb-6">
+                <div className="w-16 h-16 rounded-full p-0.5 bg-gradient-to-tr from-sky-400 to-indigo-500 shrink-0 shadow-lg shadow-sky-500/20 hover:scale-105 transition-transform duration-300 cursor-pointer">
+                    <div className="w-full h-full rounded-full overflow-hidden bg-slate-950">
+                        <img alt="User avatar" src="https://ui-avatars.com/api/?name=User&background=020617&color=38bdf8&bold=true" className="w-full h-full object-cover" />
+                    </div>
+                </div>
+                <div className="flex-1">
+                    <h3 className="text-xl font-black font-headline text-white">Akun Tamu</h3>
+                    <p className="text-[10px] font-bold font-headline text-emerald-400 mt-1 uppercase tracking-widest pl-0.5">Free Tier Plan</p>
+                </div>
+                <button onClick={() => showToast("Google Login segera hadir!")} className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors">
+                    <span className="material-symbols-outlined text-slate-400">login</span>
+                </button>
             </div>
             
             <div className="glass-card p-6 lg:p-8 rounded-[2rem] space-y-6">
+                <h4 className="text-sm font-bold font-headline uppercase tracking-widest text-slate-300 pb-2 border-b border-white/5">Konfigurasi AI Engine</h4>
                 <div className="space-y-2">
                     <label className="block text-xs font-bold font-headline uppercase tracking-widest text-sky-400 pl-1">Engine Deteksi AI</label>
                     <select value={settings.aiMode} onChange={e => setSettings({...settings, aiMode: e.target.value})} className="w-full bg-slate-900/50 border border-white/10 rounded-xl p-4 text-white font-medium focus:outline-none focus:border-sky-500 transition-colors appearance-none">
@@ -488,8 +606,8 @@ export default function Home() {
                 </button>
             </div>
             
-            <div className="flex-1 flex flex-col items-center justify-center text-slate-400 hover:text-white transition-all duration-300 cursor-pointer group" onClick={() => showToast('Fitur Insights akan segera dirilis!')}>
-                <span className="material-symbols-outlined text-2xl group-hover:-translate-y-1 transition-transform">monitoring</span>
+            <div className={`flex-1 flex flex-col items-center justify-center transition-all duration-300 cursor-pointer group ${activeSection === 'insight' ? 'text-emerald-400' : 'text-slate-400 hover:text-white'}`} onClick={() => setActiveSection('insight')}>
+                <span className="material-symbols-outlined text-2xl group-hover:-translate-y-1 transition-transform" style={{ fontVariationSettings: activeSection==='insight' ? "'FILL' 1" : "'FILL' 0" }}>monitoring</span>
                 <span className="font-headline text-[9px] font-bold uppercase tracking-widest mt-1">Insight</span>
             </div>
             

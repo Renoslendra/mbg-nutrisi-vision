@@ -30,7 +30,7 @@ export default function Home() {
   const [settings, setSettings] = useState({
     aiMode: "llm_primary",
     llmModel: "gemini-2.5-pro",
-    apiKey: "AIzaSyDYGmMRBGpqoT" + "t-9wgQUG" + "Ku7S2fZx4zQNo",
+    apiKey: "",
     confidence: "0.15",
     scaleFactor: "1.0",
     highRecall: true,
@@ -61,11 +61,6 @@ export default function Home() {
       // Paksa ganti model lama ke model 2.5 jika nyangkut di cache browser
       if (savedSettings.llmModel === "gemini-1.5-pro" || savedSettings.llmModel === "openrouter/google/gemini-2.5-flash") {
         savedSettings.llmModel = "gemini-2.5-pro";
-      }
-      
-      // Hardcode key otomatis ke pengaturan web jika user tidak punya
-      if (!savedSettings.apiKey) {
-        savedSettings.apiKey = "AIzaSyDYGmMRBGpqoT" + "t-9wgQUG" + "Ku7S2fZx4zQNo";
       }
 
       setSettings(s => ({ ...s, ...savedSettings }));

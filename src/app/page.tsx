@@ -93,7 +93,18 @@ export default function Home() {
     setResult(null);
 
     try {
+      console.log("====== MEMULAI ANALISIS ======");
+      console.log("Settings yang dikirim:", settings);
+      
       const res = await detectFood(file, settings);
+      console.log("✅ API Respons Diterima:", res);
+      
+      const allEmptyFoodNames = res.detections?.every((d: any) => !d.food_name || d.food_name.trim() === "");
+      if (settings.aiMode !== "yolo_only" && allEmptyFoodNames && res.detections?.length > 0) {
+        console.warn("⚠️ PERINGATAN LLM: Gemini tidak memberikan nama spesifik makanan (food_name kosong).");
+        console.warn("Terdapat kemungkinan: (1) Server API tidak mengonfigurasi GEMINI_API_KEY di .env. (2) Limit akses Gemini tercapai. Sistem jatuh ke YOLO Dasar.");
+      }
+
       setResult(res);
       showToast("Analisis Selesai");
       
@@ -114,6 +125,7 @@ export default function Home() {
       });
       
     } catch (err: any) {
+      console.error("❌ Analisis Gagal/Terjadi Error:", err);
       showToast("❌ Gagal menganalisis: " + err.message);
     } finally {
       setLoading(false);

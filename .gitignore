@@ -1,179 +1,41 @@
-# =============================================================================
-# MBG Nutrisi Vision — .gitignore
-# =============================================================================
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
-# Virtual environment
-.venv/
-venv/
-env/
-ENV/
-env.bak/
-venv.bak/
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
 
-# Python cache
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-*.pyo
+# testing
+/coverage
 
-# Distribution / packaging
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-share/python-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
+# next.js
+/.next/
+/out/
 
-# PyInstaller
-*.manifest
-*.spec
+# production
+/build
 
-# Installer logs
-pip-log.txt
-pip-delete-this-directory.txt
-
-# Unit test / coverage
-htmlcov/
-.tox/
-.nox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-*.py,cover
-.hypothesis/
-.pytest_cache/
-cover/
-
-# Jupyter Notebook checkpoints
-.ipynb_checkpoints
-
-# IPython
-profile_default/
-ipython_config.py
-
-# Environments / secrets
-.env
-.env.*
-!.env.example
-
-# pyenv
-.python-version
-
-# Poetry / PDM / pipenv
-poetry.toml
-.pdm.toml
-Pipfile.lock
-
-# PEP 582
-__pypackages__/
-
-# Celery
-celerybeat-schedule
-celerybeat.pid
-
-# SageMath
-*.sage.py
-
-# Spyder
-.spyderproject
-.spyproject
-
-# Rope
-.ropeproject
-
-# mkdocs
-/site
-
-# Type checkers
-.mypy_cache/
-.dmypy.json
-dmypy.json
-.pyre/
-.pytype/
-pyrightconfig.json
-.ruff_cache/
-
-# Cython debug
-cython_debug/
-
-# =============================================================================
-# Project-specific
-# =============================================================================
-
-# Dataset splits (besar, tidak perlu di-commit)
-train/
-valid/
-test/
-
-# YOLO training output
-runs/
-
-# Koreksi label manual (data lokal)
-corrections/
-
-# File training YAML yang di-generate otomatis
-data.train.yaml
-
-# Model weights (besar — simpan di cloud/release)
-*.pt
-*.pth
-*.onnx
-*.tflite
-*.torchscript
-
-# Kecuali model demo yang sengaja di-commit
-!best perbaikan.pt
-
-# macOS
-__MACOSX/
+# misc
 .DS_Store
-.AppleDouble
-.LSOverride
+*.pem
 
-# Windows
-Thumbs.db
-Thumbs.db:encryptable
-ehthumbs.db
-Desktop.ini
-$RECYCLE.BIN/
-*.lnk
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
 
-# =============================================================================
-# IDE / Editor
-# =============================================================================
+# env files (can opt-in for committing if needed)
+.env*
 
-# JetBrains (PyCharm, IntelliJ, dll)
-.idea/
+# vercel
+.vercel
 
-# VS Code (izinkan settings yang sengaja di-commit)
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-!.vscode/*.code-snippets
-.history/
-.ionide/
-*.vsix
-
-# Backup files
-*.bak
-*.swp
-*.swo
-*~
+# typescript
+*.tsbuildinfo
+next-env.d.ts

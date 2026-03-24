@@ -29,7 +29,7 @@ export default function Home() {
   // Settings State
   const [settings, setSettings] = useState({
     aiMode: "llm_primary",
-    llmModel: "gemini-1.5-pro",
+    llmModel: "gemini-2.5-pro",
     apiKey: "",
     confidence: "0.15",
     scaleFactor: "1.0",
@@ -442,9 +442,9 @@ export default function Home() {
                 <div className="space-y-2">
                     <label className="block text-xs font-bold font-headline uppercase tracking-widest text-sky-400 pl-1">Model Gemini</label>
                     <select value={settings.llmModel} onChange={e => setSettings({...settings, llmModel: e.target.value})} className="w-full bg-slate-900/50 border border-white/10 rounded-xl p-4 text-white font-medium focus:outline-none focus:border-sky-500 transition-colors appearance-none">
-                        <option value="gemini-1.5-pro">Gemini 1.5 Pro — Akurasi Terbaik</option>
+                        <option value="gemini-2.5-pro">Gemini 2.5 Pro — Akurasi Terbaik (Rekomendasi)</option>
+                        <option value="gemini-2.5-flash">Gemini 2.5 Flash — Terbaru & Multi-modal</option>
                         <option value="gemini-2.0-flash">Gemini 2.0 Flash — Cepat & Hemat</option>
-                        <option value="gemini-2.5-flash">Gemini 2.5 Flash — Terbaru</option>
                         <option value="gemini-2.0-flash-lite">Gemini 2.0 Flash Lite — Paling Ringan</option>
                     </select>
                 </div>

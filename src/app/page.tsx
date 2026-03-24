@@ -171,7 +171,7 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="pt-28 px-4 sm:px-6 space-y-10 max-w-xl mx-auto relative z-10 w-full">
+      <main className="pt-22 px-4 sm:px-6 space-y-10 max-w-xl mx-auto relative z-10 w-full">
         {/* ANALYZE SECTION */}
         {activeSection === "analyze" && (
           <div className="animate-fade-in section-container">

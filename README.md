@@ -2,6 +2,8 @@
 
 Aplikasi AI untuk **mendeteksi komponen makanan** dan **menganalisis kandungan gizi** pada porsi program **Makan Bergizi Gratis (MBG)** menggunakan **YOLO11x** dan **LLM Vision (Gemini/GPT via OpenRouter)**.
 
+Akun Demo : https://mymbg.zenx.my.id/ 
+
 Project ini memiliki **dua mode deployment** yang dapat dipilih sesuai kebutuhan:
 
 | Mode | Entry Point | Deskripsi |

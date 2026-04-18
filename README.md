@@ -51,6 +51,11 @@ Model YOLO11x terlatih mendeteksi komponen makanan MBG:
 
 ---
 
+## 🌐 Frontend
+
+- URL frontend (deploy): [https://mymbg.zenx.my.id/]
+- Source code frontend ada di branch: `frontend`
+
 ## 🔄 Pipeline Sistem
 
 ```mermaid

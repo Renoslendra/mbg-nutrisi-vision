@@ -1,10 +1,5 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Frontend Info
-
-- Live URL: [https://mymbg.zenx.my.id/](https://mymbg.zenx.my.id/)
-- Branch: `frontend`
-
 ## Getting Started
 
 First, run the development server:
